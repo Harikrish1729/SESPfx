@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Offline stand-in for a modern page. It copies SharePoint's structure, not its exact markup. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SPSE Shell preview</title>
+<style>
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; font-family: "Segoe UI", sans-serif; }
+  .native { background: repeating-linear-gradient(45deg, #fafafa 0 10px, #f0f0f0 10px 20px); border: 1px dashed #999; padding: 12px 24px; }
+  #SuiteNavPlaceHolder { background: #333; color: #fff; padding: 12px 24px; }
+  .row { flex: 1; display: flex; min-height: 0; }
+  #spLeftNav { width: 228px; flex: none; border-right: 1px solid #ddd; }
+  main { flex: 1; padding: 24px; overflow: auto; }
+</style>
+</head>
+<body>
+  <div id="SuiteNavPlaceHolder">SharePoint suite bar</div>
+  <div data-sp-placeholder="Top"></div>
+  <div class="native" data-automationid="SiteHeader">Default SharePoint header</div>
+  <div class="row">
+    <div id="spLeftNav"><div class="native">Default left navigation</div></div>
+    <main>
+      <h1>Page content</h1>
+      <p>Settings come from <code>samples/shell-config.json</code>. Edit it and reload.</p>
+      <p><a href="?">Normal</a> · <a href="?shell=off">?shell=off</a> · <a href="?shell=debug">?shell=debug</a> (see the browser console)</p>
+    </main>
+  </div>
+  <div class="native" data-automationid="SiteFooter">Default SharePoint footer</div>
+  <div data-sp-placeholder="Bottom"></div>
+  <script src="react19-app.js"></script>
+  <script>
+    window.shell = SpseShellReact19.start({
+      properties: { configUrl: '~sitecollection/SiteAssets/shell-config.json' },
+      site: { webUrl: location.origin, siteUrl: location.origin, webTitle: 'Preview site', userName: 'Sample User' },
+      getPlaceholder: (region) => document.querySelector(`[data-sp-placeholder="${region === 'header' ? 'Top' : 'Bottom'}"]`)
+    });
+  </script>
+</body>
+</html>

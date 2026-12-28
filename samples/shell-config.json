@@ -1,0 +1,33 @@
+{
+  "hide": ["header", "footer", "leftNav"],
+  "selectors": {},
+  "content": {
+    "header": [
+      { "type": "component", "name": "Announcement", "props": { "text": "Maintenance on Saturday from 08:00 to 12:00.", "tone": "warning" } },
+      { "type": "htmlFile", "url": "~sitecollection/SiteAssets/header.html" }
+    ],
+    "leftNav": [
+      {
+        "type": "component",
+        "name": "SideMenu",
+        "props": {
+          "title": "Intranet",
+          "items": [
+            { "title": "Home", "url": "~sitecollection" },
+            { "title": "Teams", "children": [
+              { "title": "Finance", "url": "~sitecollection/finance" },
+              { "title": "HR", "url": "~sitecollection/hr" }
+            ] }
+          ]
+        }
+      },
+      { "type": "html", "html": "<p style=\"padding:0 24px\">Need help? <a href=\"{siteUrl}/SitePages/Help.aspx\">Contact IT</a></p>" }
+    ],
+    "footer": [
+      { "type": "component", "name": "FooterLinks", "props": {
+        "text": "Internal use only",
+        "links": [ { "title": "Privacy", "url": "~sitecollection/SitePages/Privacy.aspx" } ]
+      } }
+    ]
+  }
+}

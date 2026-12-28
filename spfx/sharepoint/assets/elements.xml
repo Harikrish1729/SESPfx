@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Elements xmlns="http://schemas.microsoft.com/sharepoint/">
+    <CustomAction
+        Title="SPSE Shell"
+        Location="ClientSideExtension.ApplicationCustomizer"
+        ClientSideComponentId="8d3f0b52-6a0e-4a55-9a2e-1d0c7e5b9f63"
+        ClientSideComponentProperties="{&quot;configUrl&quot;:&quot;~sitecollection/SiteAssets/shell-config.json&quot;}">
+    </CustomAction>
+</Elements>

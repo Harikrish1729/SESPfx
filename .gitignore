@@ -1,0 +1,8 @@
+node_modules/
+runtime/
+spfx/dist/
+spfx/lib/
+spfx/temp/
+spfx/sharepoint/solution/
+spfx/vendor/
+react-app/dev/react19-app.js

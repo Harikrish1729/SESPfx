@@ -1,0 +1,21 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/config.2.0.schema.json",
+  "version": "2.0",
+  "bundles": {
+    "shell-application-customizer": {
+      "components": [
+        {
+          "entrypoint": "./lib/extensions/shell/ShellApplicationCustomizer.js",
+          "manifest": "./src/extensions/shell/ShellApplicationCustomizer.manifest.json"
+        }
+      ]
+    }
+  },
+  "externals": {
+    "react19-app": {
+      "path": "./vendor/react19-app.js",
+      "globalName": "SpseShellReact19"
+    }
+  },
+  "localizedResources": {}
+}
