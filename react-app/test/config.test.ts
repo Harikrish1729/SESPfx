@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildHideCss, fillTokens, mergeConfig, resolveUrl } from '../src/config.ts';
+import { buildHideCss, fileAddresses, fillTokens, mergeConfig, resolveUrl } from '../src/config.ts';
 
 const site = { webUrl: 'https://sp/sites/a/sub', siteUrl: 'https://sp/sites/a', webTitle: 'A & B', userName: '<b>Kim</b>' };
 
@@ -26,6 +26,26 @@ test('URL prefixes', () => {
   assert.equal(resolveUrl('~sitecollection/a.html', site), 'https://sp/sites/a/a.html');
   assert.equal(resolveUrl('~sitecollection/a.html', { ...site, siteUrl: '/' }), '/a.html');
   assert.equal(resolveUrl('/x/~site/a', site), '/x/~site/a');
+});
+
+test('library files are read through the REST API of their own site first', () => {
+  const page = 'https://sp/sites/a/sub/SitePages/Home.aspx';
+  const rest = (web: string, file: string): string => `https://sp${web}/_api/web/GetFileByServerRelativeUrl('${file}')/$value`;
+  const file = '/sites/a/SiteAssets/c.json';
+  assert.deepEqual(fileAddresses(`https://sp${file}`, site, page), [rest('/sites/a', file), `https://sp${file}`]);
+  // Another site collection, from a root site
+  const root = { ...site, webUrl: 'https://sp', siteUrl: 'https://sp' };
+  const hub = '/sites/hub/SiteAssets/c.json';
+  assert.deepEqual(fileAddresses(hub, root, page), [rest('/sites/hub', hub), rest('', hub), `https://sp${hub}`]);
+  // In a subfolder, and with an apostrophe
+  assert.ok(fileAddresses('/sites/a/SiteAssets/x/c.json', site, page).includes(rest('/sites/a', '/sites/a/SiteAssets/x/c.json')));
+  assert.equal(fileAddresses("/SiteAssets/it's.html", root, page)[0], rest('', "/SiteAssets/it''s.html"));
+});
+
+test('other addresses are used as they are', () => {
+  for (const url of ["https://sp/_api/web/GetFileByServerRelativeUrl('/SiteAssets/c.json')/$value", 'https://other/c.json']) {
+    assert.deepEqual(fileAddresses(url, site, 'https://sp/a'), [url]);
+  }
 });
 
 test('tokens are escaped', () => {

@@ -1,6 +1,6 @@
 import DOMPurify from 'dompurify';
 import { Component, Suspense, use, useMemo, type ReactNode } from 'react';
-import { fillTokens, resolveUrl, type ContentItem, type SiteInfo } from './config.ts';
+import { fileAddresses, fillTokens, resolveUrl, type ContentItem, type SiteInfo } from './config.ts';
 import { registry } from './registry.ts';
 import { SiteContext, useSite } from './site.ts';
 
@@ -25,7 +25,7 @@ function Item({ item }: { item: ContentItem }) {
     case 'html':
       return <Html html={item.html} />;
     case 'htmlFile':
-      return <Html html={use(loadText(resolveUrl(item.url, site)))} />;
+      return <Html html={use(loadText(resolveUrl(item.url, site), site))} />;
     case 'component': {
       const Registered = Object.hasOwn(registry, item.name) ? registry[item.name] : undefined;
       if (!Registered) {
@@ -52,19 +52,29 @@ function Html({ html }: { html: string }) {
 const texts = new Map<string, Promise<string>>();
 
 /** use() needs the same promise on every render, so requests are kept for the page's lifetime. */
-function loadText(url: string): Promise<string> {
+function loadText(url: string, site: SiteInfo): Promise<string> {
   let text = texts.get(url);
   if (!text) {
-    text = fetchText(url);
+    text = fetchText(url, site);
     texts.set(url, text);
   }
   return text;
 }
 
-export async function fetchText(url: string): Promise<string> {
-  const response = await fetch(url, { credentials: 'same-origin', cache: 'no-cache' });
-  if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`);
-  return response.text();
+export async function fetchText(url: string, site: SiteInfo): Promise<string> {
+  let problem = '';
+  for (const address of fileAddresses(url, site, location.href)) {
+    const response = await fetch(address, { credentials: 'same-origin', cache: 'no-cache' });
+    if (!response.ok) {
+      problem = `HTTP ${response.status}`;
+      continue;
+    }
+    const text = await response.text();
+    // Only the REST API is certain to return the file itself.
+    if (address.includes('/_api/') || !/^\s*<!doctype/i.test(text)) return text;
+    problem = 'a web page instead of the file';
+  }
+  throw new Error(`${url} returned ${problem}`);
 }
 
 function describe(item: ContentItem): string {

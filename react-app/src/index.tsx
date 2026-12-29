@@ -52,7 +52,7 @@ async function loadConfig({ properties, site }: ShellHost): Promise<ShellConfig>
   if (configUrl) {
     const url = resolveUrl(configUrl, site);
     try {
-      file = JSON.parse(await fetchText(url));
+      file = JSON.parse(await fetchText(url, site));
     } catch (error) {
       console.warn(`[spse-shell] Could not read ${url}; using inline settings only.`, error);
     }

@@ -3,7 +3,7 @@
   "solution": {
     "name": "SPSE Shell",
     "id": "f0a4bd4e-0c1c-4a0b-9d5e-6f4b9d6c5a11",
-    "version": "1.0.0.0",
+    "version": "1.0.1.0",
     "includeClientSideAssets": true,
     "skipFeatureDeployment": true,
     "features": [

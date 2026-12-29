@@ -99,7 +99,7 @@ If Windows blocks the script, run `Unblock-File .\scripts\Register-Shell.ps1` fi
 }
 ```
 
-In URLs, `~site` and `~sitecollection` stand for the current site and site collection. In HTML you can use `{webTitle}`, `{webUrl}`, `{siteUrl}` and `{userName}`.
+In URLs, `~site` and `~sitecollection` stand for the current site and site collection. Use the normal address of a file in a library; the extension reads it through the SharePoint REST API. In HTML you can use `{webTitle}`, `{webUrl}`, `{siteUrl}` and `{userName}`.
 
 Scripts and event handlers are removed from HTML, because people who can edit Site Assets could otherwise run code as other users. Use a React component for anything interactive.
 
@@ -107,7 +107,7 @@ Scripts and event handlers are removed from HTML, because people who can edit Si
 
 ## 4. Check the selectors on your farm
 
-**Do this once before rollout, and again after each SharePoint update.** Microsoft does not document the markup of the site header, footer and left navigation, so those default selectors are best guesses.
+**Do this once before rollout, and again after each SharePoint update.** Microsoft does not document this markup. The default `header` and `leftNav` selectors were checked on a team site home page on build 16.0.20326.20440 (December 2026 update). The `footer` selector is a best guess, because that page has no default footer.
 
 1. Add `?shell=debug` to a page address and open the browser console (F12). Wait 3 seconds.
 2. The first table shows how many elements each region matches. `0` means the selector does not fit.
@@ -154,6 +154,7 @@ Add it to `react-app\src\registry.ts`, then use it in the config:
 | Symptom | What to check |
 | --- | --- |
 | Nothing changes | Look for `[spse-shell]` messages in the browser console. The usual cause is a wrong config URL. |
+| The console says a file `returned a web page instead of the file` | The file was not found through the SharePoint REST API either. Check its address and that users can read it. If it is in a subfolder of another site's library, move it to the top level of that library. |
 | No `[spse-shell]` messages and no change | Check that the package is trusted in the app catalog and that the extension is switched on for the site (section 2). |
 | A region is not hidden, or left navigation content is missing | The selector does not match. See section 4. |
 | One item is missing | The console names the item and the reason. Other items still show. |

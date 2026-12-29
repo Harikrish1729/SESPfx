@@ -29,7 +29,11 @@ if (serve) {
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
   createServer(async (request, response) => {
     // SiteAssets maps to ../samples, so the same config works here and on the server.
-    const { pathname } = new URL(request.url, 'http://localhost');
+    // Files are also served through the REST address that the app tries first on SharePoint.
+    const pathname = new URL(request.url, 'http://localhost').pathname.replace(
+      /^\/_api\/web\/GetFileByServerRelativeUrl\('(.*)'\)\/\$value$/,
+      '$1'
+    );
     const [folder, name] = pathname.startsWith('/SiteAssets/')
       ? ['../samples', pathname.slice('/SiteAssets/'.length)]
       : ['dev', pathname.slice(1) || 'index.html'];

@@ -35,7 +35,7 @@ export const DEFAULT_SELECTORS: Record<string, string> = {
   footer:
     '[data-automationid="SiteFooter"], [data-automation-id="SiteFooter"], [data-automationid="simpleFooter"], [data-automation-id="simpleFooter"], #spSiteFooter',
   leftNav:
-    '#spLeftNav, [data-automationid="LeftNav"], [data-automation-id="LeftNav"], .Files-leftNav, .ms-siteLeftNav'
+    '#spLeftNav, [data-automationid="LeftNav"], [data-automation-id="LeftNav"], .Files-leftNav, .ms-siteLeftNav, #spPageChromeAppDiv nav.ms-Nav'
 };
 
 /** Builds a complete config; later parts win. Selectors and content merge per region. */
@@ -62,6 +62,26 @@ export function resolveUrl(url: string, site: SiteInfo): string {
   return url
     .replace(/^~sitecollection(?=\/|$)/i, () => trim(site.siteUrl))
     .replace(/^~site(?=\/|$)/i, () => trim(site.webUrl));
+}
+
+/**
+ * Lists the addresses to try for a file in a SharePoint library, best first.
+ * The REST API comes first because opening the file's own address can return a SharePoint page instead.
+ */
+export function fileAddresses(url: string, site: SiteInfo, base: string): string[] {
+  const file = new URL(url, base);
+  if (file.origin !== new URL(base).origin || /\/_(api|layouts|vti_bin)\//i.test(file.pathname)) return [file.href];
+
+  const folder = (address: string): string => address.replace(/\/*$/, '/');
+  // A file normally sits directly in a library, so its site is two levels up. The current sites cover subfolders.
+  const webs = [new URL('../', new URL('./', file)).pathname];
+  for (const web of [site.webUrl, site.siteUrl]) {
+    const path = folder(new URL(web || '/', base).pathname);
+    if (file.pathname.toLowerCase().startsWith(path.toLowerCase())) webs.push(path);
+  }
+  const name = file.pathname.replace(/'/g, "''");
+  const rest = [...new Set(webs)].map((web) => `${file.origin}${web}_api/web/GetFileByServerRelativeUrl('${name}')/$value`);
+  return [...rest, file.href];
 }
 
 const escapeHtml = (text: string): string =>
